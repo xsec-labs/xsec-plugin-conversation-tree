@@ -26,3 +26,15 @@ jobs:
     uses: xsec-labs/xsec-plugins/.github/workflows/first-party-source-preflight.yml@693b80c265ad23d5c537f5611caab79b85dc575b # main
     with:
       plugin_id: com.xsec.workspace.conversation-tree
+
+  frontend-ui:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: 22
+      # The ubuntu-24.04 runner image preinstalls Google Chrome at /usr/bin/google-chrome.
+      - name: Run the conversation-tree checks in headless Chrome
+        run: node test/frontend_ui/run.mjs

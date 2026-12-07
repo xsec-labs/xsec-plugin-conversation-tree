@@ -14,8 +14,8 @@ export const buildOptions = {
   format: "esm",
   target: "es2022",
   minifyIdentifiers: false,
-  minifySyntax: true,
-  minifyWhitespace: true,
+  minifySyntax: false,
+  minifyWhitespace: false,
   legalComments: "none",
   banner: { js: "/* Generated from src/ by npm run build. */" },
   footer: {
