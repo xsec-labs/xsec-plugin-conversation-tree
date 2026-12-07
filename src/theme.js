@@ -1,17 +1,16 @@
-// 与 XSEC Desktop 同一套设计 token。Desktop 把当前主题写成 --xsec-<name> 变量（window-background、
-// content-surface、bg-subtle、bg-hover、text-primary、text-secondary、text-accent、border-default、
-// status-error、status-success、status-warning、radius-md、radius-lg）；宿主没有提供时用下面的默认值，
-// 默认值取自 Desktop 的亮、暗两套 token，并跟随系统外观。
+// 与 XSEC Desktop 同一套设计 token。Desktop 把当前主题写成 --xsec-<name> 变量，这里只读它推送的那些名字；
+// 宿主没有提供时用下面的默认值，默认值取自 Desktop 的亮、暗两套 token，并跟随系统外观。
+// accent 只用于文字和焦点色；text-accent 只做实心底（主操作按钮），底上的文字用 on-accent。
 export const themeStyles = `
 :root {
   --d-canvas: #f7f7f8; --d-surface: #ffffff; --d-subtle: #f0f0f2; --d-hover: #eaeaed;
-  --d-text: #18181b; --d-muted: #62626b; --d-border: #dcdce1; --d-accent: #0169cc;
+  --d-text: #18181b; --d-muted: #62626b; --d-border: #dcdce1; --d-accent: #0169cc; --d-fill: #0169cc;
   --d-danger: #b42318; --d-success: #187344; --d-warning: #8a5700;
 }
 @media (prefers-color-scheme: dark) {
   :root {
     --d-canvas: #111113; --d-surface: #19191c; --d-subtle: #232327; --d-hover: #2d2d33;
-    --d-text: #f4f4f5; --d-muted: #a1a1aa; --d-border: #35353c; --d-accent: #0169cc;
+    --d-text: #f4f4f5; --d-muted: #a1a1aa; --d-border: #35353c; --d-accent: #67a5e0; --d-fill: #0169cc;
     --d-danger: #ff938a; --d-success: #7ad6a0; --d-warning: #e9bd70;
   }
 }
@@ -23,22 +22,27 @@ export const themeStyles = `
   --ui-text: var(--xsec-text-primary, var(--d-text));
   --ui-muted: var(--xsec-text-secondary, var(--d-muted));
   --ui-border: var(--xsec-border-default, var(--d-border));
-  --ui-accent: var(--xsec-text-accent, var(--d-accent));
-  --ui-on-accent: #ffffff;
+  --ui-accent: var(--xsec-accent, var(--d-accent));
+  --ui-accent-fill: var(--xsec-text-accent, var(--d-fill));
+  --ui-on-accent: var(--xsec-on-accent, #ffffff);
   --ui-danger: var(--xsec-status-error, var(--d-danger));
   --ui-success: var(--xsec-status-success, var(--d-success));
   --ui-warning: var(--xsec-status-warning, var(--d-warning));
   --ui-radius: var(--xsec-radius-md, 8px);
   --ui-radius-panel: var(--xsec-radius-lg, 12px);
-  /* 由上面几项推出：强调色当文字用时向正文色靠拢，亮暗两套底上都读得清；淡底用于选中和高亮。 */
-  --ui-accent-text: color-mix(in srgb, var(--ui-accent) 64%, var(--ui-text));
-  --ui-accent-soft: color-mix(in srgb, var(--ui-accent) 14%, transparent);
-  --ui-accent-hover: color-mix(in srgb, var(--ui-accent) 88%, var(--ui-text));
-  --ui-faint: color-mix(in srgb, var(--ui-muted) 72%, var(--ui-surface));
-  --ui-hairline: color-mix(in srgb, var(--ui-text) 10%, transparent);
-  --ui-danger-soft: color-mix(in srgb, var(--ui-danger) 12%, transparent);
-  --ui-success-soft: color-mix(in srgb, var(--ui-success) 14%, transparent);
-  --ui-warning-soft: color-mix(in srgb, var(--ui-warning) 16%, transparent);
+  /* 派生色先给实心兜底；支持 color-mix() 的引擎由下面的 @supports 换成半透明混色。 */
+  --ui-hairline: var(--ui-border);
+  --ui-faint: var(--ui-muted);
+  --ui-accent-hover: var(--ui-accent-fill);
+  --ui-accent-soft: var(--ui-subtle);
+  --ui-active-border: var(--ui-accent);
+  --ui-danger-soft: var(--ui-subtle);
+  --ui-success-soft: var(--ui-subtle);
+  --ui-warning-soft: var(--ui-subtle);
+  --ui-pressed: var(--ui-hover);
+  --ui-selection: var(--ui-hover);
+  --ui-scrollbar: var(--ui-border);
+  --ui-dot: var(--ui-border);
   --ui-shadow: 0 8px 24px rgb(0 0 0 / 12%), 0 1px 2px rgb(0 0 0 / 8%);
   --ui-font: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans CJK SC", system-ui, sans-serif;
   --ui-mono: ui-monospace, "SF Mono", "Cascadia Mono", Consolas, "Liberation Mono", monospace;
@@ -48,17 +52,30 @@ export const themeStyles = `
   font: 14px/1.45 var(--ui-font);
   -webkit-font-smoothing: antialiased;
 }
-/* 强调色上的文字按强调色的明度取白或黑。声明里带 var()，旧 WebView 要到计算值时才失效，所以必须包在 @supports 里。 */
-@supports (color: oklch(from red l c h)) {
-  :root { --ui-on-accent: oklch(from var(--ui-accent) clamp(0, (.65 - l) * 1000, 1) 0 0); }
+/* 半透明混色只在引擎认得 color-mix() 时覆盖上面的实心兜底。声明里带 var()，旧 WebView 会在计算值时整条失效，所以必须包在 @supports 里。 */
+@supports (color: color-mix(in srgb, red 50%, blue)) {
+  :root {
+    --ui-hairline: color-mix(in srgb, var(--ui-text) 10%, transparent);
+    --ui-faint: color-mix(in srgb, var(--ui-muted) 72%, var(--ui-surface));
+    --ui-accent-hover: color-mix(in srgb, var(--ui-accent-fill) 88%, var(--ui-text));
+    --ui-accent-soft: color-mix(in srgb, var(--ui-accent) 14%, transparent);
+    --ui-active-border: color-mix(in srgb, var(--ui-accent) 55%, var(--ui-border));
+    --ui-danger-soft: color-mix(in srgb, var(--ui-danger) 12%, transparent);
+    --ui-success-soft: color-mix(in srgb, var(--ui-success) 14%, transparent);
+    --ui-warning-soft: color-mix(in srgb, var(--ui-warning) 16%, transparent);
+    --ui-pressed: color-mix(in srgb, var(--ui-hover) 80%, var(--ui-text));
+    --ui-selection: color-mix(in srgb, var(--ui-accent) 28%, transparent);
+    --ui-scrollbar: color-mix(in srgb, var(--ui-muted) 40%, transparent);
+    --ui-dot: color-mix(in srgb, var(--ui-muted) 26%, transparent);
+  }
 }
 *, *::before, *::after { box-sizing: border-box; }
 html, body, [data-xsec-plugin-root] { min-width: 0; min-height: 100%; margin: 0; }
 button, textarea, input { font: inherit; color: inherit; }
 button { -webkit-tap-highlight-color: transparent; }
-:focus-visible { outline: 2px solid var(--ui-accent-text); outline-offset: 1px; }
-::selection { background: color-mix(in srgb, var(--ui-accent) 28%, transparent); }
-* { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--ui-muted) 40%, transparent) transparent; }
+:focus-visible { outline: 2px solid var(--ui-accent); outline-offset: 1px; }
+::selection { background: var(--ui-selection); }
+* { scrollbar-width: thin; scrollbar-color: var(--ui-scrollbar) transparent; }
 
 /* 按钮：默认灰底，主操作强调色实心，图标按钮透明底。高度 32，与 Desktop 的紧凑密度一致。 */
 .ui-button {
@@ -68,9 +85,9 @@ button { -webkit-tap-highlight-color: transparent; }
   transition: background-color .12s var(--ui-ease), color .12s var(--ui-ease), opacity .12s var(--ui-ease);
 }
 .ui-button:hover:not(:disabled) { background: var(--ui-hover); }
-.ui-button:active:not(:disabled) { background: color-mix(in srgb, var(--ui-hover) 80%, var(--ui-text)); }
+.ui-button:active:not(:disabled) { background: var(--ui-pressed); }
 .ui-button:disabled { cursor: not-allowed; opacity: .45; }
-.ui-button.is-primary { background: var(--ui-accent); color: var(--ui-on-accent); }
+.ui-button.is-primary { background: var(--ui-accent-fill); color: var(--ui-on-accent); }
 .ui-button.is-primary:hover:not(:disabled) { background: var(--ui-accent-hover); }
 .ui-button.is-ghost { background: transparent; color: var(--ui-muted); }
 .ui-button.is-ghost:hover:not(:disabled) { background: var(--ui-hover); color: var(--ui-text); }
