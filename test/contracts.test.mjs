@@ -6,10 +6,10 @@ const pluginRoot = new URL("../", import.meta.url);
 const manifest = JSON.parse(await readFile(new URL("plugin.json", pluginRoot), "utf8"));
 const codexManifest = JSON.parse(await readFile(new URL(".codex-plugin/plugin.json", pluginRoot), "utf8"));
 
-test("dual manifests identify the same 2.1.2 release", () => {
+test("dual manifests identify the same 2.2.0 release", () => {
   assert.equal(manifest.name, codexManifest.name);
   assert.equal(manifest.version, codexManifest.version);
-  assert.equal(manifest.version, "2.1.2");
+  assert.equal(manifest.version, "2.2.0");
 });
 
 test("manifest commits a v2 single-esm frontend with exact tree methods", () => {
@@ -20,7 +20,7 @@ test("manifest commits a v2 single-esm frontend with exact tree methods", () => 
   assert.equal(desktop.frontendApi.module, "single-esm");
   assert.deepEqual(Object.keys(desktop.frontendApi.methods).sort(), [
     "host.workspace.session.get",
-    "xsec.conversation-tree.navigate",
+    "host.workspace.session.navigate",
   ]);
   assert.equal(desktop.entrypoints.frontend, "./com.xsec.desktop/frontend/index.js");
 });

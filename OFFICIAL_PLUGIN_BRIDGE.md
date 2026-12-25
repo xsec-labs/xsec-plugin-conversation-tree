@@ -22,7 +22,7 @@ plugin revokes navigation authority, stops in-flight UI state and disables the
 surface until a valid visible context is published.
 
 Navigation is fail-closed. The plugin sends
-`xsec.conversation-tree.navigate` only when the current streamed snapshot
+`host.workspace.session.navigate` only when the current streamed snapshot
 contains the authoritative `treeHash`, the session is quiescent and
 synchronized, no interaction is pending, and the Provider declares navigation
 support. A newly selected branch remains browseable while Desktop publishes
@@ -34,8 +34,8 @@ The current Desktop frontend API exposes only:
 
 - host-published `xsec.conversation-tree.snapshot` data packets for the
   currently bound session
-- `xsec.conversation-tree.read`
-- `xsec.conversation-tree.navigate` with exact target semantics
+- `host.workspace.session.get`
+- `host.workspace.session.navigate` with exact target semantics
 
 Desktop selects the session binding before it mounts the iframe, then provides
 the compact display context and scoped snapshot stream independently.
