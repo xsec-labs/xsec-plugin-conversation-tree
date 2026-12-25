@@ -20,7 +20,7 @@ export const buildOptions = {
   banner: { js: "/* Generated from src/ by npm run build. */" },
   footer: {
     js: `export function activate(host) {
-  async function readTree() { return host.request("xsec.conversation-tree.read", {}); }
+  async function readTree() { return host.request("host.workspace.session.get", {}); }
   async function navigateTree(request) { return host.request("xsec.conversation-tree.navigate", request); }
   const controller = createController(host);
   const snapshots = new ConversationTreeSnapshotReceiver();

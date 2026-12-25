@@ -19,8 +19,8 @@ test("manifest commits a v2 single-esm frontend with exact tree methods", () => 
   assert.equal(desktop.frontendApi.version, 2);
   assert.equal(desktop.frontendApi.module, "single-esm");
   assert.deepEqual(Object.keys(desktop.frontendApi.methods).sort(), [
+    "host.workspace.session.get",
     "xsec.conversation-tree.navigate",
-    "xsec.conversation-tree.read",
   ]);
   assert.equal(desktop.entrypoints.frontend, "./com.xsec.desktop/frontend/index.js");
 });
